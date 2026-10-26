@@ -50,7 +50,6 @@
       <a href="#skills">Skills</a>
       <a href="#about">About</a>
       <a href="portfolio.html">Portfolio</a>
-      <a href="#testimonials">Reviews</a>
       <a href="#faq">FAQ</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -74,9 +73,6 @@
   </a>
   <a class="menu-btn menu-btn--link" href="portfolio.html">
     <span class="btn-text"><span>Portfolio</span><span aria-hidden="true">Portfolio</span></span>
-  </a>
-  <a class="menu-btn menu-btn--link" href="#testimonials">
-    <span class="btn-text"><span>Reviews</span><span aria-hidden="true">Reviews</span></span>
   </a>
   <a class="menu-btn menu-btn--cta" href="#contact">
     <span class="btn-text"><span>Hello, it&rsquo;s me</span><span aria-hidden="true">Contact me</span></span>
@@ -232,32 +228,14 @@
       <h2 class="h-section"><em>Code</em> at the Core</h2>
       <p class="lead">Full stack developer based in Lahore. I build web applications with Laravel, React and Vue.js &ndash; database and API through to the interface.</p>
       <div class="stack" style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;">
-        <a class="btn btn--dark" href="#contact">Schedule a call</a>
+        <a class="btn btn--dark" href="https://cal.com/dev-with-usman" target="_blank" rel="noopener"
+           data-cal-link="dev-with-usman" data-cal-config='{"layout":"month_view"}'>Schedule a call</a>
         <button class="btn btn--ghost copy-mail-btn" type="button">Copy email</button>
       </div>
-      <h3 class="h-section" style="font-size:20px;letter-spacing:-0.7px;margin-top:34px;">Trusted by X+ clients</h3>
+
     </div>
   </div>
 </section>
-
-<!-- =============================== AWARDS =========================== -->
-<!-- <section class="section awards" id="awards">
-  <div class="row">
-    <div class="sec-head sec-head--wide reveal">
-      <p class="eyebrow">/ International Credibility</p>
-      <h2 class="h-section"><em>Awards</em> and Recognition</h2>
-      <p class="lead" style="max-width:640px;">Awards aren&rsquo;t everything, but they signal impact, taste, and execution.</p>
-    </div>
-
-    <div class="awards__list">
-      <div class="award reveal"><p class="award__title">Award title</p><p class="award__org">Awarding body</p><p class="award__date">Month Year</p></div>
-      <div class="award reveal"><p class="award__title">Award title</p><p class="award__org">Awarding body</p><p class="award__date">Month Year</p></div>
-      <div class="award reveal"><p class="award__title">Award title</p><p class="award__org">Awarding body</p><p class="award__date">Month Year</p></div>
-      <div class="award reveal"><p class="award__title">Award title</p><p class="award__org">Awarding body</p><p class="award__date">Month Year</p></div>
-      <div class="award reveal"><p class="award__title">Award title</p><p class="award__org">Awarding body</p><p class="award__date">Month Year</p></div>
-    </div>
-  </div>
-</section> -->
 
 <!-- ============================ STATEMENT =========================== -->
 <section class="section statement">
@@ -302,29 +280,9 @@
       <p class="lead">My impact over the years.</p>
     </div>
 
-    <!-- PLACEHOLDER &mdash; replace with your own roles. Newest first. -->
     <div class="workexperience">
-      <div class="job"><p class="job__role">Job title</p><p class="job__years">2024 &ndash; Current</p><p class="job__company">Company name</p></div>
-      <div class="job"><p class="job__role">Job title</p><p class="job__years">2022 &ndash; 2024</p><p class="job__company">Company name</p></div>
-      <div class="job"><p class="job__role">Job title</p><p class="job__years">2020 &ndash; 2022</p><p class="job__company">Company name</p></div>
-      <div class="job"><p class="job__role">Job title</p><p class="job__years">2018 &ndash; 2020</p><p class="job__company">Company name</p></div>
-      <div class="job"><p class="job__role">Job title</p><p class="job__years">2016 &ndash; 2018</p><p class="job__company">Company name</p></div>
+      <div class="job"><p class="job__role">Laravel Developer</p><p class="job__years">2024 &ndash; Current</p><p class="job__company">Appsians</p></div>
     </div>
-  </div>
-</section>
-
-<!-- ========================== TESTIMONIALS ========================== -->
-<section class="section testimonials" id="testimonials">
-  <div class="row">
-    <div class="sec-head reveal">
-      <p class="eyebrow">/ Community Trust &ndash; Testimonials</p>
-      <h2 class="h-section">What <em>people say</em></h2>
-      <p class="lead">A few thoughts from people who have experienced the value of working together.</p>
-    </div>
-  </div>
-
-  <div class="tst-viewport" style="margin-top:56px;">
-    <div class="tst-track" data-tst-track></div>
   </div>
 </section>
 
@@ -383,6 +341,9 @@
 
     <div class="contact__panel">
       <form class="contact__form" novalidate>
+        <!-- Honeypot: people never see or tick this; bots do. -->
+        <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"
+               aria-hidden="true" style="display:none">
         <div class="field">
           <label for="f-name">Your Full Name *</label>
           <input id="f-name" name="name" type="text" required placeholder="Jane Doe">
@@ -414,6 +375,11 @@
         <h3 class="h-section" style="font-size:44.8px;color:var(--c1);">How can I help?</h3>
         <p style="color:var(--muted);font-weight:400;">I would love to hear more about your project or company.</p>
         <p>If the work above fits what you need, send me a note. Share the goal, a link, budget range, and when you want to start. I&rsquo;ll reply with the next step.</p>
+        <p style="margin-top:4px;">Prefer to talk it through?
+          <a href="https://cal.com/dev-with-usman" target="_blank" rel="noopener"
+             data-cal-link="dev-with-usman"
+             style="color:var(--accent);text-decoration:underline;">Book a 30-minute call</a>.
+        </p>
         <span class="sig">Usman Khan</span>
       </aside>
     </div>
@@ -436,6 +402,8 @@
 
   <div class="row footer-contact">
     <a class="copy-mail-btn" href="mailto:usmankhan12587@gmail.com">usmankhan12587@gmail.com</a>
+    <span aria-hidden="true" style="color:var(--muted);">&middot;</span>
+    <a href="https://cal.com/dev-with-usman" target="_blank" rel="noopener" data-cal-link="dev-with-usman">Book a call</a>
   </div>
 
   <div class="footer-giant" aria-hidden="true"><h2>Usman Khan</h2></div>
@@ -454,8 +422,29 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.18/dist/lenis.min.js" defer></script>
-<script src="js/testimonials.js" defer></script>
 <script src="js/main.js" defer></script>
+
+<!-- Cal.com booking popup. Any element with data-cal-link opens it;
+     the href on those elements is the fallback if this script fails. -->
+<script>
+(function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document;
+  C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments;
+    if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || [];
+      d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; }
+    if (ar[0] === L) { const api = function () { p(api, arguments); };
+      const namespace = ar[1]; api.q = api.q || [];
+      if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api;
+        p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); }
+      else p(cal, ar); return; }
+    p(cal, ar); };
+})(window, "https://app.cal.com/embed/embed.js", "init");
+Cal("init", { origin: "https://cal.com" });
+Cal("ui", {
+  hideEventTypeDetails: false,
+  layout: "month_view",
+  styles: { branding: { brandColor: "#e27500" } }
+});
+</script>
 </body>
 </html>
 

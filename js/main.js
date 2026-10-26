@@ -7,7 +7,14 @@
   'use strict';
 
   /* ---- EDIT THESE TWO ------------------------------------------------- */
-  var EMAIL = 'usmankhan12587@gmail.com';  // copy-email button + contact form target
+  var EMAIL = 'usmankhan12587@gmail.com';  // copy-email button + fallback target
+
+  /* Contact form delivery.
+     Get a free key at https://web3forms.com - enter the Gmail address above and
+     they email you an access key. Paste it here and submissions land in that
+     inbox. Left blank, the form falls back to opening the visitor's mail app,
+     which is unreliable - so set this before launch. */
+  var WEB3FORMS_KEY = 'c0072076-fbd9-4272-8b8d-cb024e7a97df';
   var TIMEZONE = 'Asia/Karachi';           // IANA zone for the header/hero clock
   /* --------------------------------------------------------------------- */
 
@@ -456,7 +463,7 @@
   }
 
   /* ======================================================================
-     10. Marquees + testimonial rail
+     10. Marquees
      ====================================================================== */
   function buildMarquee(el) {
     var track = el.querySelector('.marquee__track');
@@ -476,37 +483,6 @@
     document.querySelectorAll('[data-marquee]').forEach(buildMarquee);
   }
 
-  function initTestimonials() {
-    var track = document.querySelector('[data-tst-track]');
-    var data = window.NIK_TESTIMONIALS;
-    if (!track || !data) return;
-
-    function card(t) {
-      var el = document.createElement('figure');
-      el.className = 'tst-card';
-      var q = document.createElement('blockquote');
-      q.className = 'tst-card__quote';
-      q.textContent = t.q;
-      var cap = document.createElement('figcaption');
-      cap.innerHTML = '<span class="tst-card__name"></span><br><span class="tst-card__meta"></span>';
-      cap.querySelector('.tst-card__name').textContent = t.n;
-      cap.querySelector('.tst-card__meta').textContent = t.s + ' · ' + t.d;
-      el.appendChild(q);
-      el.appendChild(cap);
-      return el;
-    }
-
-    data.forEach(function (t) { track.appendChild(card(t)); });
-    data.forEach(function (t) {                      // duplicate for seamless loop
-      var c = card(t);
-      c.setAttribute('aria-hidden', 'true');
-      track.appendChild(c);
-    });
-
-    var half = track.scrollWidth / 2;
-    track.style.setProperty('--tst-duration', (half / 40) + 's');  // 40 px/s
-  }
-
   /* ======================================================================
      11. Contact form
      ====================================================================== */
@@ -514,24 +490,17 @@
     var form = document.querySelector('.contact__form');
     if (!form) return;
     var status = form.querySelector('.form-status');
+    var button = form.querySelector('.submit-btn');
+    var buttonLabel = button ? button.textContent : 'Submit';
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var required = form.querySelectorAll('[required]');
-      var ok = true;
-      required.forEach(function (f) {
-        if (f.type === 'radio') {
-          if (!form.querySelector('input[name="' + f.name + '"]:checked')) ok = false;
-        } else if (!f.value.trim()) ok = false;
-      });
+    function say(msg, state) {
+      status.textContent = msg;
+      status.classList.remove('is-ok', 'is-error');
+      if (state) status.classList.add(state);
+    }
 
-      if (!ok) {
-        status.textContent = 'Please fill in every required field.';
-        return;
-      }
-
-      /* No backend yet — hand the message off to the mail client. */
-      var data = new FormData(form);
+    /* No key configured yet - hand off to the visitor's mail client. */
+    function mailtoFallback(data) {
       var body =
         'Name: ' + (data.get('name') || '') + '\n' +
         'Role: ' + (data.get('role') || '') + '\n' +
@@ -543,7 +512,65 @@
         '?subject=' + encodeURIComponent('Project enquiry from ' + (data.get('name') || 'the website')) +
         '&body=' + encodeURIComponent(body);
 
-      status.textContent = 'Opening your mail app…';
+      say('Opening your mail app\u2026');
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      var ok = true;
+      form.querySelectorAll('[required]').forEach(function (f) {
+        if (f.type === 'radio') {
+          if (!form.querySelector('input[name="' + f.name + '"]:checked')) ok = false;
+        } else if (!f.value.trim()) ok = false;
+      });
+      if (!ok) { say('Please fill in every required field.', 'is-error'); return; }
+
+      var data = new FormData(form);
+
+      /* Honeypot tripped - look successful, send nothing. */
+      if (data.get('botcheck')) {
+        say('Thanks \u2014 I\u2019ll be in touch shortly.', 'is-ok');
+        form.reset();
+        return;
+      }
+
+      if (!WEB3FORMS_KEY) { mailtoFallback(data); return; }
+
+      var payload = {
+        access_key: WEB3FORMS_KEY,
+        subject: 'Portfolio enquiry from ' + (data.get('name') || 'the website'),
+        from_name: 'Portfolio contact form',
+        name: data.get('name'),
+        role: data.get('role'),
+        email: data.get('email'),
+        status: data.get('status'),
+        message: data.get('message')
+      };
+
+      if (button) { button.disabled = true; button.textContent = 'Sending\u2026'; }
+      say('Sending\u2026');
+
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.success) {
+          say('Thanks \u2014 I\u2019ll be in touch shortly.', 'is-ok');
+          form.reset();
+        } else {
+          say('Something went wrong. Email me directly at ' + EMAIL + '.', 'is-error');
+        }
+      })
+      .catch(function () {
+        say('Could not send. Email me directly at ' + EMAIL + '.', 'is-error');
+      })
+      .then(function () {
+        if (button) { button.disabled = false; button.textContent = buttonLabel; }
+      });
     });
   }
 
@@ -557,7 +584,6 @@
     initNavReset();
     initFaq();
     initMarquees();
-    initTestimonials();
     initCopyMail();
     initForm();
     initAnchors();

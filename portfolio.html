@@ -47,7 +47,6 @@
       <a href="index.html#skills">Skills</a>
       <a href="index.html#about">About</a>
       <a href="portfolio.html">Portfolio</a>
-      <a href="index.html#testimonials">Reviews</a>
       <a href="index.html#contact">Contact</a>
     </nav>
     <div class="menu-localtime">
@@ -114,6 +113,8 @@
 
   <div class="row footer-contact">
     <a class="copy-mail-btn" href="mailto:usmankhan12587@gmail.com">usmankhan12587@gmail.com</a>
+    <span aria-hidden="true" style="color:var(--muted);">&middot;</span>
+    <a href="https://cal.com/dev-with-usman" target="_blank" rel="noopener" data-cal-link="dev-with-usman">Book a call</a>
   </div>
 
   <div class="footer-giant" aria-hidden="true"><h2>Usman Khan</h2></div>
@@ -134,5 +135,27 @@
 <script src="js/work.js" defer></script>
 <script src="js/portfolio.js" defer></script>
 <script src="js/main.js" defer></script>
+
+<!-- Cal.com booking popup. Any element with data-cal-link opens it;
+     the href on those elements is the fallback if this script fails. -->
+<script>
+(function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document;
+  C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments;
+    if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || [];
+      d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; }
+    if (ar[0] === L) { const api = function () { p(api, arguments); };
+      const namespace = ar[1]; api.q = api.q || [];
+      if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api;
+        p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); }
+      else p(cal, ar); return; }
+    p(cal, ar); };
+})(window, "https://app.cal.com/embed/embed.js", "init");
+Cal("init", { origin: "https://cal.com" });
+Cal("ui", {
+  hideEventTypeDetails: false,
+  layout: "month_view",
+  styles: { branding: { brandColor: "#e27500" } }
+});
+</script>
 </body>
 </html>

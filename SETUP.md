@@ -17,6 +17,8 @@ python -m http.server 4321
 - Hero: `USMAN` / `KHAN`, "Full Stack Developer", "Laravel · React · Vue"
 - 6 skill cards covering full-stack work (stacking deck, sticky offsets 80 → 130px)
 - Portfolio categories: **Web Applications / Frontend**
+- Contact form → Gmail via Web3Forms; Cal.com booking popup in 3 places
+- Testimonials, awards and stats marquee removed; work experience is your real role
 - FAQ: 8 questions and answers written for dev work
 
 ---
@@ -74,12 +76,11 @@ Also swap the 4 featured tiles on the homepage — `index.html`, under `.portfol
 
 ### 2. Content still on placeholder
 
-| Section | Where |
-|---|---|
-| Stats marquee ("X+ Years", "X+ Projects") | `index.html` → `.stats-marquee` |
-| Awards (5 rows) | `index.html` → `.awards__list` — **delete the whole `<section class="awards">` if you have none** |
-| Work experience (5 rows) | `index.html` → `.workexperience` |
-| Testimonials (10) | `js/testimonials.js` — **dummy data**, named "Client Name 01…10". Replace or remove before launch |
+Nothing. The testimonials, awards and stats marquee sections were removed, and
+work experience now shows your real role.
+
+Adding more roles: one `<div class="job">` each inside `.workexperience` in
+`index.html`, newest first.
 
 Adding skill cards: each needs a `--sticky-top` 10px higher than the previous
 (they stack on scroll). Currently 80 → 130px.
@@ -98,19 +99,58 @@ actually use — a few I inferred rather than got from you:
 
 - [ ] Real domain in `<link rel="canonical">` and `og:url` — both files say `example.com`
 - [ ] Social links in both footers are `href="#"`
-- [ ] **Contact form has no backend** — it opens the visitor's mail app. If they have
-      no mail client set up, the message is lost. Fix with Web3Forms / Formspree /
-      Netlify Forms, then replace `initForm()` in `js/main.js`
+- [x] ~~Paste your Web3Forms access key~~ — done, form delivers to
+      `usmankhan12587@gmail.com`. Send one real submission from the deployed site to
+      confirm end to end
 - [ ] **Replace the hero background video.** `assets/video/abstract-white-...savetube.me_.mp4`
       came from the site this layout was rebuilt from, and the filename suggests it was
       pulled off YouTube. Licensing unclear — swap it for a loop you have rights to, or
       delete the `.hero-video` block
 - [ ] Delete `_source/` — reference material only, must not ship
-- [ ] **Replace or delete the dummy testimonials** in `js/testimonials.js` — sample copy attributed to "Client Name 01…10", not real people
 - [ ] Confirm the FAQ timelines (1–2 / 2–4 / 4–8 weeks) and post-launch support terms match what you actually offer
 - [ ] Only claim awards, testimonials and roles that are genuinely yours
 
 ---
+
+## 5. Contact form → your Gmail inbox
+
+The form posts to [Web3Forms](https://web3forms.com), which emails each submission
+straight to you. No server, no account dashboard, free up to 250 submissions a month.
+
+**Status: configured.** The key is set in `js/main.js` and submissions go to
+`usmankhan12587@gmail.com`. Submit the form once from the deployed site to confirm
+delivery end to end.
+
+**Notes**
+
+- The key is visible in the page source. That is by design — it only lets someone post
+  to your form, not read anything. Rotate it from the Web3Forms dashboard if it ever
+  gets abused.
+- A hidden `botcheck` honeypot field is already in the form. Bots that tick it get a
+  success message and nothing is sent.
+- The reply-to is set from the visitor's email, so you can reply straight from Gmail.
+- **It only works over http/https** — opening `index.html` as a `file://` page will fail.
+  Test through the local server.
+- Leave the key blank and the form still works, falling back to a `mailto:` link.
+
+## 6. Scheduling — Cal.com
+
+**Status: configured.** `cal.com/dev-with-usman` is wired to three places:
+
+| Where | Element |
+|---|---|
+| About section | "Schedule a call" button |
+| Contact panel | "Book a 30-minute call" link |
+| Footer (both pages) | "Book a call", next to the email |
+
+Each opens Cal in a popup over the page. If the embed script fails to load, the
+same element is still a plain link to your booking page — it never dead-ends.
+
+To change the handle, search both HTML files for `dev-with-usman` (it appears in
+`data-cal-link` and in the `href` right beside it — update both).
+
+The popup's accent is set to your `#e27500` in the `Cal("ui", ...)` block at the
+bottom of each page.
 
 ## Where things live
 
