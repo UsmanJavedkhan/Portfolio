@@ -862,6 +862,32 @@
 .footer-social a { transition: color .25s var(--ease-out); }
 .footer-social a:hover { color: var(--accent); }
 
+
+/* --------------------------------------------------------------------------
+   SplitText - characters of the hero wordmark
+   -------------------------------------------------------------------------- */
+.left-title,
+.right-title { overflow: hidden; }
+
+.split-char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* --------------------------------------------------------------------------
+   Magnet - elements that ease toward the cursor
+   -------------------------------------------------------------------------- */
+.menu-btn,
+.btn--dark,
+[data-magnet] { will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .split-char { transform: none !important; opacity: 1 !important; }
+  .menu-btn,
+  .btn--dark,
+  [data-magnet] { will-change: auto; transform: none !important; }
+}
+
 /* --------------------------------------------------------------------------
    17. Toast (copy-email feedback)
    -------------------------------------------------------------------------- */

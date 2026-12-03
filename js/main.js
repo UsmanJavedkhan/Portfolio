@@ -34,11 +34,13 @@
     function hidePreloader() {
       preloader.classList.add('hidden');
       setTimeout(function () { preloader.style.display = 'none'; }, 500);
+      document.dispatchEvent(new CustomEvent('preloader:done'));
     }
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'hidden') {
         preloader.classList.add('hidden');
         preloader.style.display = 'none';
+        document.dispatchEvent(new CustomEvent('preloader:done'));
       }
     });
     window.addEventListener('pagehide', function () {
@@ -355,8 +357,9 @@
 
     Object.assign(wrap.style, {
       position: 'fixed', left: 0, right: 0,
-      bottom: (navH() + 14) + 'px',
-      height: BLUR_OPTS.height + 'px',
+      bottom: 0,
+      /* Tall enough to clear the nav and still fade out above it. */
+      height: (navH() + BLUR_OPTS.height) + 'px',
       pointerEvents: 'none',
       zIndex: String(BLUR_OPTS.zBelowNav),
       display: window.innerWidth < BLUR_OPTS.minWidth ? 'none' : 'block'
@@ -575,6 +578,191 @@
   }
 
   /* ======================================================================
+     12. SplitText - per-character reveal on the hero wordmark
+     Same idea as React Bits' SplitText, written against the GSAP already
+     loaded here. No plugin needed: we wrap the characters ourselves.
+     ====================================================================== */
+  var SPLIT_SELECTOR = '.left-title, .right-title';
+
+  function splitChars(el) {
+    var text = (el.textContent || '').trim();
+    if (!text || el.dataset.split === '1') return [];
+    el.dataset.split = '1';
+
+    /* Screen readers read the label, not the pile of spans. */
+    el.setAttribute('aria-label', text);
+
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < text.length; i++) {
+      var span = document.createElement('span');
+      span.className = 'split-char';
+      span.setAttribute('aria-hidden', 'true');
+      span.textContent = text[i] === ' ' ? '\u00A0' : text[i];
+      frag.appendChild(span);
+    }
+    el.textContent = '';
+    el.appendChild(frag);
+    return [].slice.call(el.querySelectorAll('.split-char'));
+  }
+
+  function initSplitText() {
+    var targets = document.querySelectorAll(SPLIT_SELECTOR);
+    if (!targets.length) return;
+
+    var chars = [];
+    targets.forEach(function (el) { chars = chars.concat(splitChars(el)); });
+    if (!chars.length) return;
+
+    if (reduceMotion || !window.gsap) return;          /* leave them visible */
+
+    /* Hide immediately so nothing flashes while the preloader is up. */
+    window.gsap.set(chars, { yPercent: 115, opacity: 0 });
+
+    var played = false;
+    function play() {
+      if (played) return;
+      /* rAF is paused in a hidden tab, so a tween started now would never
+         advance. Wait for the tab to come back instead. */
+      if (document.hidden) return;
+      played = true;
+      window.gsap.to(chars, {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.85,
+        ease: 'power3.out',
+        stagger: 0.035
+      });
+    }
+
+    document.addEventListener('preloader:done', play);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) play();
+    });
+    /* Fallback: if the preloader was skipped or never ran, play anyway. */
+    setTimeout(play, 3600);
+  }
+
+  /* ======================================================================
+     13. Magnet - elements ease toward the cursor, then spring back
+     Port of React Bits' Magnet (which ships no dependencies - it is just
+     pointer maths plus a transform).
+     ====================================================================== */
+  var MAGNET_SELECTOR = '.menu-btn, .btn--dark, [data-magnet]';
+  var MAGNET_RADIUS = 70;     /* px beyond the element where pull begins */
+  var MAGNET_STRENGTH = 0.32; /* 0 = inert, 1 = sticks to the cursor      */
+
+  function initMagnet() {
+    if (reduceMotion || !window.gsap) return;
+    /* Pointer-driven: pointless on touch, and it costs scroll performance. */
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    var items = [].slice.call(document.querySelectorAll(MAGNET_SELECTOR))
+      .map(function (el) {
+        return {
+          el: el,
+          toX: window.gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3' }),
+          toY: window.gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' })
+        };
+      });
+    if (!items.length) return;
+
+    var mx = -9999, my = -9999, queued = false;
+
+    function apply() {
+      queued = false;
+      items.forEach(function (it) {
+        var r = it.el.getBoundingClientRect();
+        if (!r.width) return;
+        var cx = r.left + r.width / 2;
+        var cy = r.top + r.height / 2;
+        var dx = mx - cx;
+        var dy = my - cy;
+        var reach = MAGNET_RADIUS + Math.max(r.width, r.height) / 2;
+
+        if (Math.abs(dx) < reach && Math.abs(dy) < reach &&
+            Math.sqrt(dx * dx + dy * dy) < reach) {
+          it.toX(dx * MAGNET_STRENGTH);
+          it.toY(dy * MAGNET_STRENGTH);
+        } else {
+          it.toX(0);
+          it.toY(0);
+        }
+      });
+    }
+
+    window.addEventListener('mousemove', function (e) {
+      mx = e.clientX; my = e.clientY;
+      if (!queued) { queued = true; requestAnimationFrame(apply); }
+    }, { passive: true });
+
+    /* Cursor left the window - let everything settle. */
+    document.addEventListener('mouseleave', function () {
+      mx = my = -9999;
+      items.forEach(function (it) { it.toX(0); it.toY(0); });
+    });
+  }
+
+  /* ======================================================================
+     14. TiltedCard - cards tilt toward the cursor, with a glare sweep
+     Port of React Bits' TiltedCard (no dependencies there either - it is
+     pointer maths, a 3D transform and a radial gradient).
+     ====================================================================== */
+  var TILT_SELECTOR = '.work-card__inner, [data-tilt]';
+  var TILT_MAX = 8;      /* degrees of rotation at the card's edge */
+  var TILT_SCALE = 1.02; /* lift while hovered                     */
+
+  function initTilt() {
+    if (reduceMotion || !window.gsap) return;
+    /* Needs a real cursor. On touch there is nothing to follow, and the
+       transforms would only cost scroll performance. */
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    var cards = document.querySelectorAll(TILT_SELECTOR);
+    if (!cards.length) return;
+
+    cards.forEach(function (el) {
+      var toRX = window.gsap.quickTo(el, 'rotationX', { duration: 0.5, ease: 'power3' });
+      var toRY = window.gsap.quickTo(el, 'rotationY', { duration: 0.5, ease: 'power3' });
+      function toS(v) {
+        window.gsap.to(el, { scale: v, duration: 0.5, ease: 'power3', overwrite: 'auto' });
+      }
+
+      var px = 0, py = 0, queued = false;
+
+      function update() {
+        queued = false;
+        /* Recomputed each frame so the tilt stays true while the page scrolls. */
+        var r = el.getBoundingClientRect();
+        if (!r.width) return;
+
+        var nx = (px - r.left) / r.width;   /* 0 (left)  -> 1 (right)  */
+        var ny = (py - r.top) / r.height;   /* 0 (top)   -> 1 (bottom) */
+
+        toRY((nx - 0.5) * 2 * TILT_MAX);
+        toRX(-(ny - 0.5) * 2 * TILT_MAX);
+
+        el.style.setProperty('--gx', (nx * 100).toFixed(1) + '%');
+        el.style.setProperty('--gy', (ny * 100).toFixed(1) + '%');
+      }
+
+      el.addEventListener('pointerenter', function () {
+        toS(TILT_SCALE);
+        el.style.setProperty('--glare', '1');
+      });
+
+      el.addEventListener('pointermove', function (e) {
+        px = e.clientX; py = e.clientY;
+        if (!queued) { queued = true; requestAnimationFrame(update); }
+      }, { passive: true });
+
+      el.addEventListener('pointerleave', function () {
+        toRX(0); toRY(0); toS(1);
+        el.style.setProperty('--glare', '0');
+      });
+    });
+  }
+
+  /* ======================================================================
      Boot
      ====================================================================== */
   function boot() {
@@ -587,6 +775,9 @@
     initCopyMail();
     initForm();
     initAnchors();
+    initSplitText();
+    initMagnet();
+    initTilt();
     ensureBlur();
     setTimeout(ensureBlur, 200);
     setTimeout(ensureBlur, 1000);
@@ -597,12 +788,14 @@
 
     if (window.gsap && window.ScrollTrigger && !reduceMotion) {
       window.gsap.registerPlugin(window.ScrollTrigger);
-      window.ScrollTrigger.matchMedia({
-        '(min-width: 501px)': function () {
-          buildCardTimeline();
-          requestAnimationFrame(function () { window.ScrollTrigger.refresh(); });
-        }
-      });
+      if (document.querySelector('.hero') && document.querySelector('.card-pin')) {
+        window.ScrollTrigger.matchMedia({
+          '(min-width: 501px)': function () {
+            buildCardTimeline();
+            requestAnimationFrame(function () { window.ScrollTrigger.refresh(); });
+          }
+        });
+      }
       buildCardFade();
     }
     initReveals();

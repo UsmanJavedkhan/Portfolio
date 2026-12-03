@@ -152,6 +152,41 @@ To change the handle, search both HTML files for `dev-with-usman` (it appears in
 The popup's accent is set to your `#e27500` in the `Cal("ui", ...)` block at the
 bottom of each page.
 
+## 7. Interactive effects
+
+Two React Bits-style effects, written in plain JS against the GSAP already on the
+page. **No React, no build step, no new dependencies** — React Bits ships `.jsx`
+components that would need a bundler, so these are ports rather than installs.
+
+| Effect | Where | Tuning |
+|---|---|---|
+| **SplitText** | hero wordmark (`.left-title` / `.right-title`) | `initSplitText()` in `js/main.js` — `duration`, `stagger`, `yPercent` |
+| **Magnet** | bottom-nav buttons + "Schedule a call" | `MAGNET_RADIUS` (70px), `MAGNET_STRENGTH` (0.32) |
+| **TiltedCard** | the 9 portfolio cards (`.work-card__inner`) | `TILT_MAX` (8°), `TILT_SCALE` (1.02) |
+
+**SplitText** wraps each character in a `<span class="split-char">` and staggers
+them upward. It waits for the `preloader:done` event so the reveal is not played
+behind the black preloader screen, with a 3.6s fallback if the preloader is
+skipped. The original text is kept as an `aria-label`, and the spans are
+`aria-hidden`, so screen readers still read "USMAN", not nine letters.
+
+**Magnet** eases elements toward the cursor and springs them back. It opts out
+entirely on touch devices (`hover: hover and pointer: fine`) — it is meaningless
+there and costs scroll performance.
+
+Both respect `prefers-reduced-motion`: the wordmark simply appears, and the
+magnet never initialises.
+
+**TiltedCard** rotates each card toward the cursor (max 8° on each axis), lifts it
+2%, and sweeps a radial glare that follows the pointer. The glare is a `::after`
+on the card, so it is clipped by the existing `overflow: hidden` and follows the
+25px radius with no extra markup. `perspective` sits on each `.work-card`
+individually, so cards tilt about their own centre rather than sharing one
+vanishing point.
+
+**To add either effect to something else**, put `data-magnet` or `data-tilt` on
+it — no JS change needed.
+
 ## Where things live
 
 ```
